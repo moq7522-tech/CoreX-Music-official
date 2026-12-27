@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Core Music Search</title>
+<style>
+body{margin:0;background:#fff;color:#111;font-family:system-ui,sans-serif}
+h1{font-size:18px;margin:14px 12px 4px}
+#player{display:none;position:sticky;top:0;z-index:10000;background:#000}
+#player iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0}
+</style>
+</head>
+<body>
+<div id="player"></div>
+<h1>Gaana search karo</h1>
+<div class="gcse-search" data-linktarget="_self"></div>
+
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest('a');
+  if (!a) return;
+  var url = a.getAttribute('data-ctorig') || a.href || '';
+  var m = url.match(/(?:[?&]v=|youtu\.be\/|\/shorts\/)([\w-]{11})/);
+  if (!m) return;
+  e.preventDefault();
+  e.stopPropagation();
+
+  if (window.parent !== window) {
+    // App ke andar: video ID app ko bhejo
+    window.parent.postMessage({ type: 'coremusic-video', videoId: m[1] }, '*');
+  } else {
+    // Browser mein test: yahin official player chalao
+    var box = document.getElementById('player');
+    box.innerHTML = '<iframe allow="autoplay; encrypted-media" allowfullscreen ' +
+      'referrerpolicy="strict-origin-when-cross-origin" ' +
+      'src="https://www.youtube.com/embed/' + m[1] + '?autoplay=1&playsinline=1"></iframe>';
+    box.style.display = 'block';
+  }
+}, true);
+</script>
+<script async src="https://cse.google.com/cse.js?cx=02ddc24c19b2a43e1"></script>
+</body>
+</html>
